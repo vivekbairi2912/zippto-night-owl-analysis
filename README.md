@@ -2,7 +2,7 @@
 
 Project analysis of midnight-to-4 AM grocery delivery: 12 SQL answers, unit economics, an experiment readout, a CFO memo, and an interactive dashboard.
 
-- **Live dashboard:** open this repository's GitHub Pages site (`index.html`)
+- **Live dashboard:** [Open the interactive dashboard](https://vivekbairi2912.github.io/zippto-night-owl-analysis/)
 - **Analysis report:** `report.md` and `report.docx`
 - **CFO memo:** `cfo_memo.md`
 - **Twelve numbered answer queries:** `answers.sql`
