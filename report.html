@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Zippto Night Owl Analysis and CFO Memo</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+@page { size: A4; margin: 17mm 15mm 18mm; }
+html { font-family: Arial, Helvetica, sans-serif; color: #1f2937; font-size: 10pt; }
+body { max-width: 900px; margin: 0 auto; line-height: 1.42; }
+h1 { color: #14324b; font-size: 25pt; margin: 0 0 16pt; }
+h2 { color: #145c73; font-size: 16pt; margin: 20pt 0 8pt; page-break-after: avoid; }
+h3 { color: #145c73; font-size: 12pt; page-break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 8pt 0 12pt; }
+th { color: #fff; background: #17465d; text-align: left; }
+th, td { border: 0.5pt solid #cbd5e1; padding: 5pt 6pt; vertical-align: top; }
+tr { page-break-inside: avoid; }
+strong { color: #17384d; }
+.pagebreak { break-before: page; page-break-before: always; height: 0; }
+
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Zippto Night Owl Analysis and CFO Memo</h1>
+</header>
+<h1 id="zippto-night-owl-analysis-report">Zippto Night Owl: analysis
+report</h1>
+<p><strong>Decision:</strong> keep the night service only with targeted
+unit-economics changes and a further controlled test. The offer
+increases night ordering, but the current night operation loses money
+after the cost sheet’s fixed store-night overhead. Don’t scale the
+current setup citywide as-is.</p>
+<h2 id="executive-evidence">Executive evidence</h2>
+<ul>
+<li>Night orders are <strong>16.89%</strong> of delivered orders since
+launch. Their GMV AOV is <strong>INR 475.08</strong>, versus <strong>INR
+575.30</strong> by day; on-time delivery is <strong>80.31%</strong> at
+night versus <strong>66.58%</strong> by day.</li>
+<li>At the supplied cost assumptions, contribution margin is
+<strong>-INR 21.52 per night order</strong>, versus <strong>+INR 97.17
+per day order</strong>. Hyderabad is worst at <strong>-INR 52.14 per
+night order</strong>. The night service is not margin-positive.</li>
+<li>Free delivery has <strong>0.747 night orders per assigned
+user</strong>, versus <strong>0.650</strong> in control:
+<strong>+14.85%</strong>, difference <strong>+0.0966</strong> (95% CI
+<strong>+0.0670 to +0.1262</strong>; normal-approximation
+p~<strong>1.6x10-10</strong>). The estimated effect narrows across the
+eight observed ISO weeks, from +36.6% in week 40 to 0.0% in week 47;
+week 47 may be a partial week.</li>
+</ul>
+<p><strong>Risks and next step:</strong> a higher night frequency does
+not pay for the night operation under these costs. Validate the
+store-night cost allocation with Finance, investigate Hyderabad, and
+test targeted fee/assortment/store-hour changes. Continue the randomized
+offer only long enough to see whether the weekly gap stabilizes; avoid
+claiming causal conversion from this extract without an exposure or
+eligible-session table. Results cover delivered orders and the provided
+assignment roster.</p>
+<h2 id="data-quality-m1">Data quality (M1)</h2>
+<p>For this validation, I rebuilt the cleaned order rows from the
+original <code>Round 2 Dataset.zip</code> supplied in the workspace. Raw
+row, UTC timestamp, city correction, duplicate and test-order counts
+reconcile with <code>CLEANING_NOTES.md</code>. Every rebuilt delivered
+row matches the supplied cleaned delivered table; refund and cancelled
+row totals also reconcile. The original raw ZIP is not included in the
+public repository.</p>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 28%" />
+<col style="width: 21%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr>
+<th>Issue</th>
+<th style="text-align: right;">Before / affected</th>
+<th>Fix</th>
+<th style="text-align: right;">After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Duplicate order rows</td>
+<td style="text-align: right;">3,702 removed from 340,249 raw rows</td>
+<td>Normalize city and convert timestamps to IST, then deduplicate order
+attributes; prefer app copy</td>
+<td style="text-align: right;">336,547 rows</td>
+</tr>
+<tr>
+<td>Test orders</td>
+<td style="text-align: right;">900 removed after deduplication</td>
+<td>Exclude <code>is_test</code> rows</td>
+<td style="text-align: right;">335,647 rows</td>
+</tr>
+<tr>
+<td>UTC and IST mixed timestamps</td>
+<td style="text-align: right;">102,224 raw timestamps ended in
+<code>Z</code></td>
+<td>Add 330 minutes to UTC; use <code>created_at_ist</code> for all
+window logic</td>
+<td style="text-align: right;">0 UTC timestamps remain in clean order
+tables</td>
+</tr>
+<tr>
+<td>City spelling variants</td>
+<td style="text-align: right;">102,359 raw rows changed</td>
+<td>Map aliases to Bengaluru, Mumbai, Gurugram and Hyderabad</td>
+<td style="text-align: right;">4 canonical city values</td>
+</tr>
+<tr>
+<td>Refunds represented as negative order rows</td>
+<td style="text-align: right;">10,005 refund rows</td>
+<td>Separate into <code>refunds_clean</code>; positive
+<code>refund_amount</code> and link to original order</td>
+<td style="text-align: right;">316,981 delivered + 10,005 refunds +
+8,661 cancelled = 335,647</td>
+</tr>
+<tr>
+<td>Blank promo codes</td>
+<td style="text-align: right;">Count not listed in manifest</td>
+<td>Replace blanks with <code>NONE</code></td>
+<td style="text-align: right;">No blanks remain per cleaning script</td>
+</tr>
+</tbody>
+</table>
+<p>The clean delivered table contains <strong>316,981</strong> rows.
+Clean-up reconciliation: 340,249 - 3,702 - 900 = 335,647.</p>
+<h2 id="unit-economics-m2">Unit economics (M2)</h2>
+<p>The cost sheet defines net revenue as
+<code>22% x (GMV - discount) + delivery_fee</code>. Contribution
+subtracts rider cost by order hour and INR 7 packaging per order. Night
+store cost is INR 2,300 per enabled store per night. From 28 Sep through
+the last observed launch-window order date (22 Nov 2026), there are
+<strong>56</strong> calendar nights and <strong>16</strong> enabled
+stores, for <strong>INR 2,060,800</strong> total fixed night store cost,
+including zero-order store-nights. That full fixed cost is subtracted
+from night contribution before dividing by night orders.</p>
+<table>
+<thead>
+<tr>
+<th>City</th>
+<th>Band</th>
+<th style="text-align: right;">Orders</th>
+<th style="text-align: right;">Contribution / order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bengaluru</td>
+<td>Night</td>
+<td style="text-align: right;">10,070</td>
+<td style="text-align: right;"><strong>-INR 1.77</strong></td>
+</tr>
+<tr>
+<td>Mumbai</td>
+<td>Night</td>
+<td style="text-align: right;">8,973</td>
+<td style="text-align: right;"><strong>-INR 9.41</strong></td>
+</tr>
+<tr>
+<td>Gurugram</td>
+<td>Night</td>
+<td style="text-align: right;">5,239</td>
+<td style="text-align: right;"><strong>-INR 50.65</strong></td>
+</tr>
+<tr>
+<td>Hyderabad</td>
+<td>Night</td>
+<td style="text-align: right;">5,061</td>
+<td style="text-align: right;"><strong>-INR 52.14</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Exact city-band build-up is in
+<code>unit_economics_by_city_band.csv</code>. The four city night order
+counts sum to 29,343. Average contribution is negative at night after
+fixed cost and positive by day.</p>
+<h2 id="experiment-m4">Experiment (M4)</h2>
+<p>Assignment counts are 21,098 free-delivery and 20,902 control users
+(50.2% / 49.8%). Signup-city shares are close across arms (largest
+absolute gap about 0.50 percentage points), which is a limited
+randomization-balance check; this file has no pre-treatment behavior
+table. Results use assigned-user denominators and delivered orders since
+launch.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th>Metric (free delivery - control)</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">95% CI</th>
+<th style="text-align: right;">Approx. p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conversion (any delivered order)</td>
+<td style="text-align: right;">+0.041 percentage points</td>
+<td style="text-align: right;">-0.546 to +0.628 pp</td>
+<td style="text-align: right;">0.891</td>
+</tr>
+<tr>
+<td>Delivered orders per assigned user</td>
+<td style="text-align: right;">+0.1292</td>
+<td style="text-align: right;">+0.0635 to +0.1949</td>
+<td style="text-align: right;">0.00012</td>
+</tr>
+<tr>
+<td>Night orders per assigned user</td>
+<td style="text-align: right;">+0.0966 (+14.85%)</td>
+<td style="text-align: right;">+0.0670 to +0.1262</td>
+<td style="text-align: right;">1.6e-10</td>
+</tr>
+<tr>
+<td>AOV among buyers</td>
+<td style="text-align: right;">+INR 2.38</td>
+<td style="text-align: right;">-INR 1.01 to +INR 5.76</td>
+<td style="text-align: right;">0.169</td>
+</tr>
+<tr>
+<td>Contribution per assigned user</td>
+<td style="text-align: right;">-INR 14.06</td>
+<td style="text-align: right;">-INR 20.28 to -INR 7.83</td>
+<td style="text-align: right;">9.6e-06</td>
+</tr>
+</tbody>
+</table>
+<p>CIs and p values use user-level Welch/normal approximations; they are
+not cluster-adjusted. Weekly night-order lift is 36.6%, 27.2%, 12.0%,
+14.4%, 10.2%, 12.5%, 7.5%, and 0.0% for weeks 40-47. This pattern is
+consistent with novelty decay, but the final week could be incomplete
+and week-level uncertainty is not reported. Overall conversion is not
+materially different; this extract cannot measure session conversion
+because it has no eligible-session/exposure denominator.</p>
+<h2 id="twelve-questions-and-queries-m3">Twelve questions and queries
+(M3)</h2>
+<p>All twelve answer queries are in <code>answers.sql</code>; numbered
+sections Q1-Q12 map one-to-one to the brief. <strong>Total: 12
+queries</strong> (Q10 and Q11 require the missing raw table and are
+documented as raw-only queries).</p>
+<table>
+<colgroup>
+<col style="width: 57%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">#</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><strong>316,981</strong> delivered orders after cleaning, all 16
+weeks</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>Net GMV since launch: <strong>Bengaluru INR 32,123,771.74</strong>,
+Mumbai INR 29,164,027.49, Gurugram INR 17,017,372.66, Hyderabad INR
+16,815,852.52</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>Night share: <strong>16.89%</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>GMV AOV: <strong>Night INR 475.08; day INR 575.30</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>On time: <strong>Night 80.31%; day 66.58%</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>Contribution/order: <strong>Night -INR 21.52; day +INR
+97.17</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>Most negative city night contribution/order: <strong>Hyderabad, -INR
+52.14</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>Night repeat rate: <strong>85.72%</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td>Refund rate: <strong>Night 2.72%; day 1.81%</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>Duplicate rows removed: <strong>3,702</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td>Raw UTC timestamp rows: <strong>102,224</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td>Night orders/assigned user: <strong>free delivery 0.7467; control
+0.6501; lift +14.85%</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="dashboard-m5">Dashboard (M5)</h2>
+<p>Open <code>dashboard.html</code> in a browser. It filters by city,
+hour band, ISO week and experiment group, and the detail table drills to
+city/date/hour/group. KPIs include orders, GMV, AOV, contribution/order,
+on-time percentage, night share and night repeat rate.</p>
+<h2 id="ai-judgment-m7">AI judgment (M7)</h2>
+<p>AI helped draft the cleaning/aggregation logic and SQL. I checked row
+reconciliation against the supplied cleaning notes, checked the 56x16
+night-store-cost total from the cost sheet and store list, and
+cross-checked experiment user counts against the assignment table. One
+initial dashboard allocation would have omitted fixed costs from
+zero-order store-nights; the store-night rule in the cost sheet exposed
+that, so the final margin calculation includes every enabled store for
+every launch night.</p>
+<h2 id="reproducibility-and-limits">Reproducibility and limits</h2>
+<p>Run <code>python analyze.py</code> from this folder to reproduce the
+answer table from the cleaned CSVs. The original
+<code>Round 2 Dataset.zip</code> supplied during validation included raw
+<code>orders.csv</code> and <code>questions.md</code>; I independently
+rebuilt and reconciled the cleaning counts from that source. The raw ZIP
+is not included in the public repository. The project is published at
+https://github.com/vivekbairi2912/zippto-night-owl-analysis, with the
+live dashboard at
+https://vivekbairi2912.github.io/zippto-night-owl-analysis/. No official
+answer key was supplied, so the calculations are checked against the
+brief definitions and source tables.</p>
+<div class="pagebreak">
+
+</div>
+<h1 id="cfo-memo-midnight-to-4-am-delivery">CFO memo: midnight-to-4 AM
+delivery</h1>
+<p><strong>Decision:</strong> Keep the service in a limited, targeted
+test while improving night unit economics. Do not scale the current
+operating model unchanged.</p>
+<ol type="1">
+<li>Night demand is meaningful: 16.89% of delivered orders since launch
+were placed between midnight and 4 AM. Among customers with at least one
+night order, 85.72% placed two or more.</li>
+<li>The free-delivery offer increased night ordering: 0.747 night orders
+per assigned user versus 0.650 in control, a 14.85% lift (95% CI +0.067
+to +0.126 orders per user). The gap narrowed across the eight observed
+weeks, from 36.6% in week 40 to 0% in week 47; the last week may be
+incomplete.</li>
+<li>Night contribution is -INR 21.52 per order after rider, packaging
+and all enabled-store night costs, versus +INR 97.17 by day. Hyderabad
+is lowest at -INR 52.14 per night order. Night AOV is lower (INR 475
+versus INR 575), while on-time delivery is higher (80.31% versus
+66.58%).</li>
+</ol>
+<p><strong>Action:</strong> Keep coverage targeted. Prioritize Hyderabad
+and low-utilization store-nights. Test store-hour or coverage changes
+alongside a narrower free-delivery offer. Require positive contribution
+after full store-night overhead before expansion.</p>
+<p><strong>Risks:</strong> The cost allocation uses the supplied cost
+sheet and all 56 launch nights. Cleaning counts were independently
+checked against the original raw dataset and reconcile with the cleaning
+notes. The official answer key was not supplied. The final observed week
+may be partial; signup-city balance is the available randomization
+check, and pre-treatment behavior and eligible-session data are
+unavailable.</p>
+</body>
+</html>
