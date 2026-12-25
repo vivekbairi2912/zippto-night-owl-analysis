@@ -12,7 +12,7 @@
 
 ## Data quality (M1)
 
-The attached archive includes cleaned tables and `CLEANING_NOTES.md`, not the original `orders.csv`. The figures below are therefore reported from the supplied cleaning manifest and cannot be independently recounted from raw rows.
+For this validation, I rebuilt the cleaned order rows from the original `Round 2 Dataset.zip` supplied in the workspace. Raw row, UTC timestamp, city correction, duplicate and test-order counts reconcile with `CLEANING_NOTES.md`. Every rebuilt delivered row matches the supplied cleaned delivered table; refund and cancelled row totals also reconcile. The original raw ZIP is not included in the public repository.
 
 | Issue | Before / affected | Fix | After |
 |---|---:|---|---:|
@@ -44,7 +44,7 @@ Assignment counts are 21,098 free-delivery and 20,902 control users (50.2% / 49.
 
 | Metric (free delivery - control) | Estimate | 95% CI | Approx. p |
 |---|---:|---:|---:|
-| Conversion (any delivered order) | +0.041 percentage points | -0.547 to +0.629 pp | 0.891 |
+| Conversion (any delivered order) | +0.041 percentage points | -0.546 to +0.628 pp | 0.891 |
 | Delivered orders per assigned user | +0.1292 | +0.0635 to +0.1949 | 0.00012 |
 | Night orders per assigned user | +0.0966 (+14.85%) | +0.0670 to +0.1262 | 1.6e-10 |
 | AOV among buyers | +INR 2.38 | -INR 1.01 to +INR 5.76 | 0.169 |
@@ -81,6 +81,6 @@ AI helped draft the cleaning/aggregation logic and SQL. I checked row reconcilia
 
 ## Reproducibility and limits
 
-Run `python analyze.py` from this folder. The supplied ZIP contains cleaned files but no original raw `orders.csv` or `questions.md`. Raw duplicate and UTC counts are taken from its cleaning manifest and cannot be independently recounted without the raw file. The project is published at https://github.com/vivekbairi2912/zippto-night-owl-analysis, with the live dashboard at https://vivekbairi2912.github.io/zippto-night-owl-analysis/. Compare the results with the official answer key when it is available.
+Run `python analyze.py` from this folder to reproduce the answer table from the cleaned CSVs. The original `Round 2 Dataset.zip` supplied during validation included raw `orders.csv` and `questions.md`; I independently rebuilt and reconciled the cleaning counts from that source. The raw ZIP is not included in the public repository. The project is published at https://github.com/vivekbairi2912/zippto-night-owl-analysis, with the live dashboard at https://vivekbairi2912.github.io/zippto-night-owl-analysis/. No official answer key was supplied, so the calculations are checked against the brief definitions and source tables.
 
 

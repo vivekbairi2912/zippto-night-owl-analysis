@@ -1,4 +1,4 @@
-﻿-- Zippto Night Owl analysis, SQLite 3.x.
+-- Zippto Night Owl analysis, SQLite 3.x.
 -- Import the cleaned CSVs as orders_delivered_clean, refunds_clean, stores,
 -- experiment_assignment, cost_rider_by_hour. Keep money in INR.
 -- Launch boundary is inclusive: 2026-09-28 00:00:00 IST.
@@ -92,15 +92,35 @@ SELECT CASE WHEN d.is_night='True' THEN 'night' ELSE 'day' END AS hour_band,
 FROM orders_delivered_clean d LEFT JOIN r ON r.original_order_id=d.order_id
 WHERE d.created_at_ist >= '2026-09-28 00:00:00' GROUP BY hour_band;
 
--- Q10. Duplicate rows removed (run against original raw orders.csv before cleaning).
--- Exact rule: identical order attributes after city normalization and UTC->IST,
--- excluding created_at/source_system; prefer source_system='app'.
--- The supplied archive has only cleaned output. Its CLEANING_NOTES.md records 3,702.
--- SELECT COUNT(*) FROM (SELECT normalized_order_key,COUNT(*) n FROM raw_orders GROUP BY normalized_order_key HAVING n>1);
+-- Q10. Duplicate order rows removed.
+-- Import the original orders.csv as raw_orders. This mirrors clean.py: normalize
+-- city first, then deduplicate on every order attribute except created_at and
+-- source_system. NULL/blank promo codes are equivalent at this stage.
+WITH normalized AS (
+ SELECT order_id,customer_id,store_id,rider_id,
+        CASE lower(trim(city))
+          WHEN 'bombay' THEN 'Mumbai' WHEN 'mumbai' THEN 'Mumbai'
+          WHEN 'bengaluru' THEN 'Bengaluru' WHEN 'bangalore' THEN 'Bengaluru' WHEN 'blr' THEN 'Bengaluru'
+          WHEN 'gurugram' THEN 'Gurugram' WHEN 'gurgaon' THEN 'Gurugram'
+          WHEN 'hyderabad' THEN 'Hyderabad' WHEN 'hyd' THEN 'Hyderabad'
+        END AS city,
+        status,CAST(gmv AS REAL) AS gmv,CAST(discount AS REAL) AS discount,
+        CAST(delivery_fee AS REAL) AS delivery_fee,COALESCE(NULLIF(trim(promo_code),''),'') AS promo_code,
+        CAST(promised_minutes AS INTEGER) AS promised_minutes,
+        CAST(delivered_minutes AS INTEGER) AS delivered_minutes,is_test
+ FROM raw_orders
+), duplicate_groups AS (
+ SELECT order_id,customer_id,store_id,rider_id,city,status,gmv,discount,delivery_fee,
+        promo_code,promised_minutes,delivered_minutes,is_test,COUNT(*) AS n
+ FROM normalized
+ GROUP BY order_id,customer_id,store_id,rider_id,city,status,gmv,discount,delivery_fee,
+          promo_code,promised_minutes,delivered_minutes,is_test
+ HAVING COUNT(*)>1
+)
+SELECT COALESCE(SUM(n-1),0) AS duplicate_rows_removed FROM duplicate_groups;
 
--- Q11. Raw rows with UTC timestamps (run against original raw orders.csv).
--- The supplied archive has only cleaned output. Its CLEANING_NOTES.md records 102,224.
--- SELECT COUNT(*) FROM raw_orders WHERE created_at LIKE '%Z';
+-- Q11. Raw rows with UTC timestamps (run against original raw_orders).
+SELECT COUNT(*) AS raw_utc_rows FROM raw_orders WHERE created_at LIKE '%Z';
 
 -- Q12. Night orders per assigned user; lift = free_delivery / control - 1.
 WITH users AS (
